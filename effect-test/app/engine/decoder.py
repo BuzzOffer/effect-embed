@@ -23,7 +23,7 @@ class GlitchDecoder(BaseDecoder):
         for y in range(height):
             for x in range(width):
                 current_pixel = img_np[y, x]
-                red, green, blue = current_pixel
+                red, green, blue, alpha = current_pixel
                 pixel_index = x + (y * width)
 
                 if modified_px[pixel_index]:
@@ -60,9 +60,53 @@ class GlitchDecoder(BaseDecoder):
                         modified_cols[x] = True
         return extracted_bytes
 
+class CollageDecoder(BaseDecoder):
+    def decode(self, img_np: np.ndarray) -> bytearray:
+        height, width, channels = img_np.shape
+
+        #cells are subimages
+        cell_height = height // 3
+
+        extracted_bytes = bytearray()
+        current_byte = 0
+        bit_offset = 0
+
+        for y in range(height):
+            for x in range(width):
+                #calculate row of images this pixel belongs to
+                row = min(y // cell_height, 2)
+
+                #start and end Y coords for current subimage
+                cell_start_Y = row * cell_height
+                cell_end_Y = height - 1 if row == 2 else (row + 1) * cell_height - 1
+
+                is_horizontal_border = y == cell_start_Y or y == cell_end_Y
+
+                if not is_horizontal_border:
+                    continue
+
+                #only read blue value
+                blue_val = img_np[y, x, 2]
+                if blue_val == 100:
+                    extracted_bit = 0
+                elif blue_val == 70:
+                    extracted_bit = 1
+                else:
+                    break
+                
+                current_byte = current_byte | (extracted_bit << bit_offset)
+                bit_offset += 1
+
+                if bit_offset == 8:
+                    extracted_bytes.insert(0, current_byte)
+                    bit_offset = 0
+                    current_byte = 0
+        return extracted_bytes
+
 def get_decoder(effect_type: str) -> BaseDecoder:
     decoders = {
-        "glitch": GlitchDecoder()
+        "glitch": GlitchDecoder(),
+        "collage": CollageDecoder(),
     }
 
     if effect_type not in decoders:
