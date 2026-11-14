@@ -8,14 +8,18 @@ from PIL import Image
 
 from app.engine.attacks import apply_jpeg_compression, apply_gaussian_noise
 from app.engine.robustness import calculate_ber
-from app.engine.decoder import get_decoder
+# from app.engine.decoder import get_decoder
 from app.engine.decrypt import decrypt
+from app.effects.base import BaseEffect
 
 @shared_task(bind=True, name="run_testing_pipeline")
 def run_testing_pipeline(self, stego_bytes: bytes, expected_payload: str, effect_type: str, selected_attacks: dict):
     # np_arr = np.frombuffer(stego_bytes, np.uint8)
     # stego_np = cv2.imdecode(np_arr, cv2.IMREAD_COLOR_RGB)
-    decoder = get_decoder(effect_type)
+    # decoder = get_decoder(effect_type)
+
+    effect_cls = BaseEffect.get_effect(effect_type)
+    effect = effect_cls()
 
     expected_bytes = expected_payload.encode('utf-8')
 
@@ -27,9 +31,9 @@ def run_testing_pipeline(self, stego_bytes: bytes, expected_payload: str, effect
     robustness_results = []
     if original_png:
         img_png = Image.open(io.BytesIO(stego_bytes))
-        if img_png.mode in ("RGBA", "P"):
-            img_png = img_png.convert("RGB")
-        extracted_bytes_png = decoder.decode(np.array(img_png))
+        # if img_png.mode in ("RGBA", "P"):
+        #     img_png = img_png.convert("RGB")
+        extracted_bytes_png = effect.decode(np.array(img_png))
         decrypted_bytes_png = decrypt(extracted_bytes_png)
     
         ber = calculate_ber(expected_bytes, decrypted_bytes_png)
@@ -48,7 +52,7 @@ def run_testing_pipeline(self, stego_bytes: bytes, expected_payload: str, effect
 
         decompressed_img = Image.open(io.BytesIO(compressed_bytes))
         img_np = np.array(decompressed_img)
-        extracted_bytes = decoder.decode(img_np)
+        extracted_bytes = effect.decode(img_np)
         decrypted_bytes = decrypt(extracted_bytes)
 
         ber = calculate_ber(expected_bytes, decrypted_bytes)
@@ -68,7 +72,7 @@ def run_testing_pipeline(self, stego_bytes: bytes, expected_payload: str, effect
         gaussian_noisy_bytes = apply_gaussian_noise(stego_bytes, gaussian_mean, gaussian_stddev)
         gaussian_img = Image.open(io.BytesIO(gaussian_noisy_bytes))
         gaussian_np_arr = np.array(gaussian_img)
-        extracted_gaussian = decoder.decode(gaussian_np_arr)
+        extracted_gaussian = effect.decode(gaussian_np_arr)
         decrypted_gaussian = decrypt(extracted_gaussian)
     
         ber_gaussian = calculate_ber(expected_bytes, decrypted_gaussian)

@@ -4,9 +4,10 @@ from celery.result import AsyncResult
 
 from app.core.celery_app import celery_app
 from app.tasks.worker import run_testing_pipeline
-from app.engine.encoder import get_encoder
-from app.engine.decoder import get_decoder
+# from app.engine.encoder import get_encoder
+# from app.engine.decoder import get_decoder
 
+from app.effects import BaseEffect
 import json
 from PIL import Image
 import io
@@ -28,9 +29,13 @@ async def embed_image(
     img_np = np.array(img)
 
     payload_bytes = base64.b64decode(encrypted_payload)
-    encoder = get_encoder(effect_type)
+    # encoder = get_encoder(effect_type)
 
-    stego_np = encoder.encode(img_np, payload_bytes)
+    # stego_np = encoder.encode(img_np, payload_bytes)
+
+    effect_cls = BaseEffect.get_effect(effect_type)
+    effect = effect_cls()
+    stego_np = effect.encode(img_np, payload_bytes)
 
     stego_img = Image.fromarray(stego_np, "RGBA")
     output_buffer = io.BytesIO()
@@ -50,9 +55,13 @@ async def extract_image(
     img = Image.open(io.BytesIO(image_bytes)).convert("RGBA")
     img_np = np.array(img)
 
-    decoder = get_decoder(effect_type)
+    # decoder = get_decoder(effect_type)
 
-    extracted_bytes = decoder.decode(img_np)
+    # extracted_bytes = decoder.decode(img_np)
+
+    effect_cls = BaseEffect.get_effect(effect_type)
+    effect = effect_cls()
+    extracted_bytes = effect.decode(img_np)
 
     return Response(content=bytes(extracted_bytes), media_type="application/octet-stream")
 

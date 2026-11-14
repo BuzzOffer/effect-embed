@@ -1,14 +1,10 @@
-import cv2
-import numpy as np
+from .base import BaseEffect
 import random
-from abc import ABC, abstractmethod
+import numpy as np
 
-class BaseEncoder(ABC):
-    @abstractmethod
-    def encode(self, img_np: np.ndarray, payload: bytes) -> np.ndarray:
-        pass
+class GlitchEffect(BaseEffect):
+    effect_id = "glitch"
 
-class GlitchEncoder(BaseEncoder):
     def encode(self, img_np, payload):
         threshold = 100
         extension_length = 0
@@ -74,68 +70,54 @@ class GlitchEncoder(BaseEncoder):
                     modified_cols[column_index] = True
         return img_np
 
-class CollageEncoder(BaseEncoder):
-    def encode(self, img_np, payload):
+    def decode(self, img_np: np.ndarray) -> bytearray:
+        threshold = 100
         height, width, channels = img_np.shape
+        total_pixels = width * height
 
-        color_y = (255, 255, 0, 255)
-        color_x = (255, 150, 0, 255)
-        color_a = (255, 150, 100, 255)
-        color_b = (255, 150, 70, 255)
+        modified_cols = [False] * width
+        modified_px = [False] * total_pixels
 
-        #cells are subimages
-        cell_width = width // 5
-        cell_height = height // 3
-
-        data_byte_index = len(payload) - 1
-        data_bit_offset = 0
-        total_data_bits = len(payload) * 8
-        bits_embedded = 0
+        extracted_bytes = bytearray()
+        current_byte = 0
+        bit_offset = 0
 
         for y in range(height):
             for x in range(width):
-                #calculate which subimage this pixel belongs to
-                col = min(x // cell_width, 4)
-                row = min(y // cell_height, 2)
+                current_pixel = img_np[y, x][:3]
+                red, green, blue = current_pixel
+                pixel_index = x + (y * width)
 
-                #start and end X coords for current subimage
-                cell_start_X = col * cell_width
-                cell_end_X = width - 1 if col == 4 else (col + 1) * cell_width - 1
-                #start and end Y coords for current subimage
-                cell_start_Y = row * cell_height
-                cell_end_Y = height - 1 if row == 2 else (row + 1) * cell_height - 1
+                if modified_px[pixel_index]:
+                    continue
 
-                #check if current pixel is part of border pixels
-                is_vertical_border = x == cell_start_X or x == cell_end_X
-                is_horizontal_border = y == cell_start_Y or y == cell_end_Y
+                avg_px_value = (int(red) + int(green) + int(blue)) // 3
+                if avg_px_value >= threshold:
+                    modified_px[pixel_index] = True
+                    x = pixel_index % width
+                    if not modified_cols[x]:
+                        count = 0
+                        vertical_index = y + 1
+                        while vertical_index < height:
+                            next_px = img_np[vertical_index, x][:3]
+                            if (next_px == current_pixel).all():
+                                count += 1
+                                modified_px[x + (vertical_index * width)] = True
+                                vertical_index += 1
+                            else:
+                                break
+                        bit_extracted = -1
+                        if count == 101:
+                            bit_extracted = 0
+                        elif count == 130:
+                            bit_extracted = 1
+                        if bit_extracted != -1:
+                            current_byte = current_byte | (bit_extracted << bit_offset)
+                            bit_offset += 1
 
-                #create borders and embed data
-                if is_horizontal_border:
-                    if bits_embedded < total_data_bits:
-                        current_byte = int(payload[data_byte_index]) & 0xFF
-                        data_bit = (current_byte >> data_bit_offset) & 1
-                        if data_bit == 0:
-                            img_np[y, x] = color_a
-                        else:
-                            img_np[y, x] = color_b
-                        bits_embedded += 1
-                        data_bit_offset += 1
-                        if data_bit_offset == 8:
-                            data_bit_offset = 0
-                            data_byte_index -= 1
-                    else:
-                        img_np[y, x] = color_x
-                elif is_vertical_border:
-                    img_np[y, x] = color_y
-        return img_np
-
-def get_encoder(effect_type: str) -> BaseEncoder:
-    encoders = {
-        "glitch": GlitchEncoder(),
-        "collage": CollageEncoder()
-    }
-
-    if effect_type not in encoders:
-        raise ValueError(f"Unsupported effect: {effect_type}")
-
-    return encoders[effect_type]
+                            if bit_offset == 8:
+                                extracted_bytes.insert(0, current_byte)
+                                bit_offset = 0
+                                current_byte = 0
+                        modified_cols[x] = True
+        return extracted_bytes
