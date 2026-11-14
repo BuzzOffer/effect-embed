@@ -1,12 +1,60 @@
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
+from fastapi.responses import Response
 from celery.result import AsyncResult
 
 from app.core.celery_app import celery_app
 from app.tasks.worker import run_testing_pipeline
+from app.engine.encoder import get_encoder
+from app.engine.decoder import get_decoder
 
 import json
+from PIL import Image
+import io
+import numpy as np
+import base64
+import cv2
 
 router = APIRouter()
+
+@router.post("/embed")
+async def embed_image(
+    image: UploadFile = File(...),
+    encrypted_payload: str = Form(...),
+    effect_type: str = Form(...)
+):
+    image_bytes = await image.read()
+
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGBA")
+    img_np = np.array(img)
+
+    payload_bytes = base64.b64decode(encrypted_payload)
+    encoder = get_encoder(effect_type)
+
+    stego_np = encoder.encode(img_np, payload_bytes)
+
+    stego_img = Image.fromarray(stego_np, "RGBA")
+    output_buffer = io.BytesIO()
+    stego_img.save(output_buffer, format="PNG")
+
+    encoded_img = output_buffer.getvalue()
+
+    return Response(content=encoded_img, media_type="image/png")
+
+@router.post("/extract")
+async def extract_image(
+    image: UploadFile = File(...),
+    effect_type: str = Form(...)
+):
+    image_bytes = await image.read()
+
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGBA")
+    img_np = np.array(img)
+
+    decoder = get_decoder(effect_type)
+
+    extracted_bytes = decoder.decode(img_np)
+
+    return Response(content=bytes(extracted_bytes), media_type="application/octet-stream")
 
 @router.post("/test")
 async def start_test(
