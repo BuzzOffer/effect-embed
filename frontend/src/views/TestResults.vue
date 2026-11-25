@@ -13,7 +13,7 @@
         <div v-else class="flex flex-row gap-4 mb-6 justify-between bg-secondary w-full rounded-xl p-4 shadow-lg sm:p-8">
             <div>
                 <h3 class="text-lg font-bold text-text-base">Total Robustness Score</h3>
-                <p class="mt-1 text-text-base/70">Successful tests out of 4</p>
+                <p class="mt-1 text-text-base/70">Successful tests out of {{ testResults?.result?.robustness.length }}</p>
             </div>
             <h1 class="font-bold text-4xl self-center">{{ testResults?.result?.robustness_score }}</h1>
         </div>
@@ -42,10 +42,17 @@
             <h2 class="text-lg">{{ selectedResult.details }}</h2>
             <div class="flex flex-row justify-between bg-primary-light w-full rounded-xl p-4 shadow-lg sm:p-8">
                 <div>
-                    <h3 class="text-lg font-bold text-text-base">Bit Error Rate (BER)</h3>
-                    <p class="mt-1 text-text-base/70">The Bit Error Rate of the extracted payload</p>
+                    <h3 class="text-lg font-bold text-text-base">Pre-Decryption Bit Error Rate (Pre-BER)</h3>
+                    <p class="mt-1 text-text-base/70">The Bit Error Rate of the extracted bytes before decryption.</p>
                 </div>
-                <h1 class="font-bold text-4xl self-center">{{ selectedResult.ber }}</h1>
+                <h1 class="font-bold text-4xl self-center">{{ Number(selectedResult.pre_ber.toFixed(6)).toString() }}</h1>
+            </div>
+            <div class="flex flex-row justify-between bg-primary-light w-full rounded-xl p-4 shadow-lg sm:p-8">
+                <div>
+                    <h3 class="text-lg font-bold text-text-base">Post-Decryption Bit Error Rate (Post-BER)</h3>
+                    <p class="mt-1 text-text-base/70">The Bit Error Rate of the extracted payload.</p>
+                </div>
+                <h1 class="font-bold text-4xl self-center">{{ selectedResult.post_ber == -1 ? 'N/A' : selectedResult.post_ber }}</h1>
             </div>
             <div class="bg-primary-light w-full rounded-xl p-4 shadow-lg sm:p-8">
                 <div>
