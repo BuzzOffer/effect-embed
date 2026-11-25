@@ -13,7 +13,7 @@
                     </thead>
                     <tbody>
                         <tr v-for="effect in sortedEmbedEffects" :key="effect.id" class="border">
-                            <td class="table-cell">{{ capitalizeString(effect.name) }}</td>
+                            <td class="table-cell">{{ snakeToTitle(effect.name) }}</td>
                             <td class="table-cell">{{ effect.avg_embed_time }}</td>
                         </tr>
                     </tbody>
@@ -30,7 +30,7 @@
                     </thead>
                     <tbody>
                         <tr v-for="effect in sortedExtractEffects" :key="effect.id" class="border">
-                            <td class="table-cell">{{ capitalizeString(effect.name) }}</td>
+                            <td class="table-cell">{{ snakeToTitle(effect.name) }}</td>
                             <td class="table-cell">{{ effect.avg_extract_time }}</td>
                         </tr>
                     </tbody>
@@ -42,7 +42,7 @@
 
 <script setup lang="ts">
 import { useEffects } from '@/composables/useEffects';
-import { capitalizeString } from '@/utils/helpers';
+import { capitalizeString, snakeToTitle } from '@/utils/helpers';
 import { computed, onMounted, ref } from 'vue';
 
 const { effects, loading, error, fetchEffects } = useEffects()
