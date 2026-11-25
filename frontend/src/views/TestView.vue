@@ -6,6 +6,7 @@
                 <div class="mb-6">
                     <h2 class="text-xl font-bold text-text-base">Robustness Test</h2>
                     <p class="mt-1 text-text-base/70">Select an embedded image and enter the expected payload.</p>
+                    <p class="mt-1 text-text-base/70 font-bold">Please make sure your embedded data does not have a passkey.</p>
                 </div>
 
                 <div class="flex flex-col gap-6">
@@ -47,7 +48,7 @@
                         <label class="mb-2 text-md font-bold text-text-base" for="expected-payload">Effect Used</label>
                         <select v-model="selectedEffect" class="input-base w-sm" :class="selectedEffect ? '' : 'text-gray-500'">
                             <option value="" disabled>Effect Type</option>
-                            <option v-for="effect in effects" :value="effect.name" class="text-black">{{ capitalizeString(effect.name) }}</option>
+                            <option v-for="effect in effects" :value="effect.name" class="text-black">{{ snakeToTitle(effect.name) }}</option>
                         </select>
                     </div>
 
@@ -128,7 +129,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { SelectedImage, TestInfo, TestResults, RobustnessResult } from '@/types/test';
 import { useTest } from '@/composables/useTest';
 import { useEffects } from '@/composables/useEffects';
-import { capitalizeString } from '@/utils/helpers';
+import { capitalizeString, snakeToTitle } from '@/utils/helpers';
 import { useRouter } from 'vue-router';
 import ToggleSwitch from '@/components/ToggleSwitch.vue';
 
