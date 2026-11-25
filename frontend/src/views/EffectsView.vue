@@ -23,7 +23,7 @@
             <tbody>
                 <tr v-for="log in effects" :key="log.id" class="border">
                     <td class="table-cell">{{ log.id }}</td>
-                    <td class="table-cell">{{ capitalizeString(log.name) }}</td>
+                    <td class="table-cell">{{ snakeToTitle(log.name) }}</td>
                     <td class="table-cell">{{ log.avg_embed_time }}</td>
                     <td class="table-cell">{{ log.avg_extract_time }}</td>
                     <td class="table-cell">{{ log.total_embed_usage }}</td>
@@ -90,7 +90,7 @@
 <script setup lang="ts">
 import DialogBox from '@/components/DialogBox.vue';
 import { useEffects } from '@/composables/useEffects';
-import { capitalizeString, formatTimestamp } from '@/utils/helpers';
+import { capitalizeString, formatTimestamp, snakeToTitle, toSnakeCase } from '@/utils/helpers';
 import { onMounted, ref } from 'vue';
 
 const { effects, loading, error, fetchEffects, createEffect, updateEffect, deleteEffect } = useEffects()
@@ -124,7 +124,7 @@ const handleCreate = async () => {
         return
     }
     await createEffect({
-        name: effectName.value.toLowerCase()
+        name: toSnakeCase(effectName.value)
     })
     await fetchEffects()
     cancelCreate()
