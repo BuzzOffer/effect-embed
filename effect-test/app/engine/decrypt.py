@@ -12,6 +12,21 @@ TAG_LENGTH = 128
 KEY_LENGTH = 256
 ITERATIONS = 10000
 
+def encrypt(plain_payload: str) -> bytes:
+    payload_bytes = bytearray(plain_payload, "utf-8")
+
+    #generate random iv
+    iv = os.urandom(IV_LENGTH)
+
+    key = os.environ["DEFAULT_KEY"]
+    app_secret_key = bytes.fromhex(key)
+    aesgcm_app = AESGCM(app_secret_key)
+    app_encrypted_bytes = aesgcm_app.encrypt(iv, payload_bytes, associated_data=None)
+
+    final_payload = bytes([HEADER_NO_PASSKEY]) + iv + app_encrypted_bytes
+    return final_payload
+
+
 def decrypt(encrypted_payload: bytearray) -> bytes:
     if len(encrypted_payload) < 1 + IV_LENGTH:
         return bytes(encrypted_payload)
