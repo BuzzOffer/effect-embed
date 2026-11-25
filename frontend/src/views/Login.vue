@@ -1,7 +1,7 @@
 <template>
     <div class="view-base flex justify-center items-center">
         <div class="bg-primary rounded-2xl">
-            <div class="p-4 w-lg">
+            <div class="p-4 w-lg flex flex-col">
                 <form @submit.prevent="submitCredentials" class="flex flex-col">
                     <h1 class="self-center font-bold text-5xl m-8 text-text-base">EffectEmbed</h1>
                     <hr>
@@ -20,6 +20,7 @@
                     </div>
                     <button class="m-2 button-base self-end" type="submit">Login</button>
                 </form>
+                <p class="p-4 self-center w-fit">Don't have an account? <a href="/register" class="text-text-on-primary hover:text-text-on-primary/70 active:text-text-on-primary/50">Sign up.</a></p>
             </div>
         </div>
     </div>
