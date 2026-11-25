@@ -1,8 +1,11 @@
 from .base import BaseEffect
 import numpy as np
+from app.utils.effect_utils import get_current_bit
 
 class CollageEffect(BaseEffect):
     effect_id = "collage"
+    cols = 5
+    rows = 3
 
     def encode(self, img_np, payload):
         height, width, channels = img_np.shape
@@ -13,8 +16,8 @@ class CollageEffect(BaseEffect):
         color_b = (255, 150, 70, 255)
 
         #cells are subimages
-        cell_width = width // 5
-        cell_height = height // 3
+        cell_width = width // self.cols
+        cell_height = height // self.rows
 
         data_byte_index = len(payload) - 1
         data_bit_offset = 0
@@ -24,15 +27,15 @@ class CollageEffect(BaseEffect):
         for y in range(height):
             for x in range(width):
                 #calculate which subimage this pixel belongs to
-                col = min(x // cell_width, 4)
-                row = min(y // cell_height, 2)
+                col = min(x // cell_width, self.cols - 1)
+                row = min(y // cell_height, self.rows - 1)
 
                 #start and end X coords for current subimage
                 cell_start_X = col * cell_width
-                cell_end_X = width - 1 if col == 4 else (col + 1) * cell_width - 1
+                cell_end_X = width - 1 if col == self.cols - 1 else (col + 1) * cell_width - 1
                 #start and end Y coords for current subimage
                 cell_start_Y = row * cell_height
-                cell_end_Y = height - 1 if row == 2 else (row + 1) * cell_height - 1
+                cell_end_Y = height - 1 if row == self.rows - 1 else (row + 1) * cell_height - 1
 
                 #check if current pixel is part of border pixels
                 is_vertical_border = x == cell_start_X or x == cell_end_X
@@ -41,8 +44,7 @@ class CollageEffect(BaseEffect):
                 #create borders and embed data
                 if is_horizontal_border:
                     if bits_embedded < total_data_bits:
-                        current_byte = int(payload[data_byte_index]) & 0xFF
-                        data_bit = (current_byte >> data_bit_offset) & 1
+                        data_bit = get_current_bit(payload, data_byte_index, data_bit_offset)
                         if data_bit == 0:
                             img_np[y, x] = color_a
                         else:
@@ -62,7 +64,7 @@ class CollageEffect(BaseEffect):
         height, width, channels = img_np.shape
 
         #cells are subimages
-        cell_height = height // 3
+        cell_height = height // self.rows
 
         extracted_bytes = bytearray()
         current_byte = 0
@@ -71,11 +73,11 @@ class CollageEffect(BaseEffect):
         for y in range(height):
             for x in range(width):
                 #calculate row of images this pixel belongs to
-                row = min(y // cell_height, 2)
+                row = min(y // cell_height, self.rows - 1)
 
                 #start and end Y coords for current subimage
                 cell_start_Y = row * cell_height
-                cell_end_Y = height - 1 if row == 2 else (row + 1) * cell_height - 1
+                cell_end_Y = height - 1 if row == self.rows - 1 else (row + 1) * cell_height - 1
 
                 is_horizontal_border = y == cell_start_Y or y == cell_end_Y
 

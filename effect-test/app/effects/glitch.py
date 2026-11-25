@@ -1,12 +1,13 @@
 from .base import BaseEffect
 import random
 import numpy as np
+from app.utils.effect_utils import get_current_bit
 
 class GlitchEffect(BaseEffect):
     effect_id = "glitch"
+    threshold = 100
 
     def encode(self, img_np, payload):
-        threshold = 100
         extension_length = 0
         height, width, channels = img_np.shape
         total_pixels = width * height
@@ -29,7 +30,7 @@ class GlitchEffect(BaseEffect):
                     continue
 
                 avg_px_value = (int(red) + int(green) + int(blue)) // 3
-                if avg_px_value >= threshold:
+                if avg_px_value >= self.threshold:
                     modified_px[pixel_index] = True
 
                     column_index = pixel_index % width #current column
@@ -39,8 +40,7 @@ class GlitchEffect(BaseEffect):
                     elif modified_cols[column_index]:
                         extension_length = random.randint(1, 50)
                     else:
-                        current_byte = int(payload[data_byte_idx]) & 0xFF
-                        data_bit = (current_byte >> data_bit_offset) & 1
+                        data_bit = get_current_bit(payload, data_byte_idx, data_bit_offset)
                         if data_bit == 0:
                             extension_length = 101
                         else:
@@ -71,7 +71,6 @@ class GlitchEffect(BaseEffect):
         return img_np
 
     def decode(self, img_np: np.ndarray) -> bytearray:
-        threshold = 100
         height, width, channels = img_np.shape
         total_pixels = width * height
 
@@ -92,7 +91,7 @@ class GlitchEffect(BaseEffect):
                     continue
 
                 avg_px_value = (int(red) + int(green) + int(blue)) // 3
-                if avg_px_value >= threshold:
+                if avg_px_value >= self.threshold:
                     modified_px[pixel_index] = True
                     x = pixel_index % width
                     if not modified_cols[x]:
