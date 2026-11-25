@@ -221,8 +221,8 @@ const removeImage = () => {
 const handleRunTest = async () => {
     if (selectedImage.value) {
         const formData = new FormData()
-        formData.append("stego_image", selectedImage.value.file)
-        formData.append("expected_payload", expectedPayload.value)
+        formData.append("image", selectedImage.value.file)
+        formData.append("plain_payload", expectedPayload.value)
         formData.append("effect_type", selectedEffect.value)
 
         const attack_details = {
