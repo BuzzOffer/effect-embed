@@ -12,7 +12,8 @@ export type TestInfo = {
 export type RobustnessResult = {
     attack: string;
     details: string;
-    ber: number;
+    pre_ber: number;
+    post_ber: number;
     decoded_payload: string;
     success: boolean
 }
