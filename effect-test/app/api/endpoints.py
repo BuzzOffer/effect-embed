@@ -4,6 +4,7 @@ from celery.result import AsyncResult
 
 from app.core.celery_app import celery_app
 from app.tasks.worker import run_testing_pipeline
+from app.engine.decrypt import encrypt
 # from app.engine.encoder import get_encoder
 # from app.engine.decoder import get_decoder
 
@@ -67,24 +68,50 @@ async def extract_image(
 
 @router.post("/test")
 async def start_test(
-    stego_image: UploadFile = File(...),
-    expected_payload: str = Form(...),
+    image: UploadFile = File(...),
+    plain_payload: str = Form(...),
+    # stego_image: UploadFile = File(...),
+    # expected_payload: str = Form(...),
     effect_type: str = Form(...),
     attacks: str = Form(...)
 ):
-    if stego_image.content_type not in ["image/jpeg", "image/png"]:
-        raise HTTPException(status_code=400, detail="Invalid stego image format.")
+    image_bytes = await image.read()
+    
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGBA")
+    img_np = np.array(img)
+
+    encrypted_payload = encrypt(plain_payload)
+    encoded_payload = base64.b64encode(encrypted_payload)
+
+    payload_bytes = base64.b64decode(encoded_payload)
+    # encoder = get_encoder(effect_type)
+
+    # stego_np = encoder.encode(img_np, payload_bytes)
+
+    effect_cls = BaseEffect.get_effect(effect_type)
+    effect = effect_cls()
+    stego_np = effect.encode(img_np, payload_bytes)
+
+    stego_img = Image.fromarray(stego_np, "RGBA")
+    output_buffer = io.BytesIO()
+    stego_img.save(output_buffer, format="PNG")
+
+    encoded_img = output_buffer.getvalue()
+    
+    # if stego_image.content_type not in ["image/jpeg", "image/png"]:
+    #     raise HTTPException(status_code=400, detail="Invalid stego image format.")
 
     try:
         selected_attacks = json.loads(attacks)
     except json.JSONDecodeError:
         raise HTTPException(status_code=400, detail="Invalid attacks configuration")
     
-    stego_bytes = await stego_image.read()
+    # stego_bytes = await stego_image.read()
 
     task = run_testing_pipeline.delay(
-        stego_bytes,
-        expected_payload,
+        encoded_img,
+        encrypted_payload,
+        plain_payload,
         effect_type,
         selected_attacks
     )
