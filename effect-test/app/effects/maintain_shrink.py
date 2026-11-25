@@ -118,28 +118,28 @@ class MaintainShrinkEffect(BaseEffect):
         #check top edge
         for y in range(edge_thickness_y):
             for x in range(grid_w):
-                if self._is_almost_white(grid_img[y, x], self.image_threshold + 1):
+                if self._is_almost_white(grid_img[y, x][:3], self.image_threshold + 1):
                     white_pixel_count += 1
                 total_edge_pixel_count += 1
 
         #check bottom edge
         for y in range(grid_h - edge_thickness_y, grid_h):
             for x in range(grid_w):
-                if self._is_almost_white(grid_img[y, x], self.image_threshold + 1):
+                if self._is_almost_white(grid_img[y, x][:3], self.image_threshold + 1):
                     white_pixel_count += 1
                 total_edge_pixel_count += 1
 
         #check left edge
         for x in range(edge_thickness_x):
             for y in range(grid_h):
-                if self._is_almost_white(grid_img[y, x], self.image_threshold + 1):
+                if self._is_almost_white(grid_img[y, x][:3], self.image_threshold + 1):
                     white_pixel_count += 1
                 total_edge_pixel_count += 1
 
         #check left edge
         for x in range(grid_w - edge_thickness_x, grid_w):
             for y in range(grid_h):
-                if self._is_almost_white(grid_img[y, x], self.image_threshold + 1):
+                if self._is_almost_white(grid_img[y, x][:3], self.image_threshold + 1):
                     white_pixel_count += 1
                 total_edge_pixel_count += 1
 
@@ -148,6 +148,6 @@ class MaintainShrinkEffect(BaseEffect):
         return white_pixel_fraction >= threshold
 
     def _is_almost_white(self, pixel, image_threshold):
-        r, g, b, a = pixel
+        r, g, b = pixel
         is_almost_white = (r >= image_threshold) and (g >= image_threshold) and (b >= image_threshold)
         return is_almost_white

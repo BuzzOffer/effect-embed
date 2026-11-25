@@ -111,7 +111,7 @@ class ColorVariantEffect(BaseEffect):
 
         extracted_data = []
 
-        r, g, b, a = grid_img[center_y, center_x]
+        r, g, b = grid_img[center_y, center_x][:3]
         if r > g:
             extracted_data.append(1)
         else:
@@ -121,7 +121,7 @@ class ColorVariantEffect(BaseEffect):
             random_x = random.randint(margin_x, grid_w - margin_x - 1)
             random_y = random.randint(margin_y, grid_h - margin_y - 1)
 
-            r, g, b, a = grid_img[random_y, random_x]
+            r, g, b = grid_img[random_y, random_x][:3]
             if r > g:
                 extracted_data.append(1)
             else:
