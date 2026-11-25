@@ -2,6 +2,7 @@ import { useAuthStore } from '@/stores/authStore'
 import EffectsView from '@/views/EffectsView.vue'
 import Home from '@/views/Home.vue'
 import Login from '@/views/Login.vue'
+import Register from '@/views/Register.vue'
 import StegoLogs from '@/views/StegoLogs.vue'
 import TestResults from '@/views/TestResults.vue'
 import TestView from '@/views/TestView.vue'
@@ -16,6 +17,14 @@ const routes = [
     path: '/login',
     name: 'login',
     component: Login,
+    meta: {
+      requiresAuth: false
+    }
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: Register,
     meta: {
       requiresAuth: false
     }
@@ -80,7 +89,7 @@ router.beforeEach((to, from) => {
       return { name: 'login', query: { redirect: to.fullPath } }
     }
   } else { //if user attempts to go to login page while logged in, redirects to home page
-    if (to.name === 'login' && authStore.isAuthenticated) {
+    if ((to.name === 'login' || to.name === 'register') && authStore.isAuthenticated) {
       return { name: 'home' }
     }
   }
