@@ -2,7 +2,7 @@
     <div class="h-full flex flex-col justify-between font-body overflow-hidden py-4 bg-primary w-40">
         <nav>
             <menu>
-                <li v-for="(route, index) in routes" :key="index" :class="currentRoute === route.path ? 'bg-primary-light border-l-primary-var border-l-6' : ''" class="p-4 pr-10 hover:bg-primary-light">
+                <li v-for="(route, index) in routes" :key="index" :class="currentRoute === route.path ? 'bg-primary-light border-l-primary-var border-l-6' : ''" class="p-4 pr-10 text-lg hover:bg-primary-light">
                     <RouterLink :to="route.path">
                         <p class="font-bold">{{ route.name }}</p>
                     </RouterLink>
@@ -45,6 +45,10 @@ const routes = ref([
     {
         path: '/tests',
         name: 'Testing'
+    },
+    {
+        path: '/users',
+        name: 'Users'
     },
 ])
 
