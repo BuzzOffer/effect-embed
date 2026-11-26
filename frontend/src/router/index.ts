@@ -6,6 +6,7 @@ import Register from '@/views/Register.vue'
 import StegoLogs from '@/views/StegoLogs.vue'
 import TestResults from '@/views/TestResults.vue'
 import TestView from '@/views/TestView.vue'
+import UsersView from '@/views/UsersView.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 
 const routes = [
@@ -66,6 +67,14 @@ const routes = [
     name: 'test-result',
     component: TestResults,
     props: true,
+    meta: {
+      requiresAuth: true
+    }
+  },
+  {
+    path: '/users',
+    name: 'users',
+    component: UsersView,
     meta: {
       requiresAuth: true
     }
