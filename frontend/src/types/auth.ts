@@ -1,3 +1,5 @@
+import type { UserLog } from "./user"
+
 export interface UserInfo {
     id: string,
     username: string,
@@ -24,4 +26,10 @@ export interface LoginResponse {
         user: UserInfo,
         token: string
     }
+}
+
+export interface RegisterResponse {
+    success: boolean,
+    message: string,
+    data: UserLog
 }
