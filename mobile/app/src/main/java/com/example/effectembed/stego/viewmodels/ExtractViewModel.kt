@@ -7,7 +7,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.effectembed.core.utils.Resource
 import com.example.effectembed.stego.domain.StegoEngine
 import com.example.effectembed.stego.effects.CollageStego
+import com.example.effectembed.stego.effects.ColorIntensityStego
+import com.example.effectembed.stego.effects.ColorVariantStego
 import com.example.effectembed.stego.effects.GlitchStego
+import com.example.effectembed.stego.effects.MaintainShrinkStego
 import com.example.effectembed.stego.effects.StegoEffect
 import com.example.effectembed.stego.model.IStegoRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -40,6 +43,9 @@ class ExtractViewModel @Inject constructor(private val repository: IStegoReposit
     val availableEffects: List<StegoEffect> = listOf(
         GlitchStego(),
         CollageStego(),
+        ColorIntensityStego(),
+        ColorVariantStego(),
+        MaintainShrinkStego()
     )
 
     fun setImage(image: Bitmap) {
@@ -69,8 +75,8 @@ class ExtractViewModel @Inject constructor(private val repository: IStegoReposit
                     _statusMessage.value = "Successful extraction"
                     _extractState.value = Resource.Success(resultMessage)
                     val submitLogResult = repository.logProcess(_selectedFilter.value?.id ?: "none", "extract", timeTaken.inWholeMilliseconds)
-                    submitLogResult.onFailure {
-                        Log.e("STEGO LOG", "Error sending data to database")
+                    submitLogResult.onFailure { exception ->
+                        Log.e("STEGO LOG", "Error sending data to database: $exception")
                     }
                 } else {
                     _extractedMessage.value = ""
