@@ -1,16 +1,19 @@
 package com.example.effectembed.auth.views
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
@@ -25,24 +28,33 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.effectembed.R
+import com.example.effectembed.core.utils.Resource
 import com.example.effectembed.ui.theme.displayFontFamily
 
 @Composable
 fun RegisterPage(
     onNavigateToLogin: () -> Unit,
+    onRegisterClicked: () -> Unit,
+    onRegisterSuccess: () -> Unit,
+    registerState: Resource<Unit?>,
+    errorText: String,
+    usernameState: TextFieldState,
+    emailState: TextFieldState,
+    passwordState: TextFieldState,
+    confirmPasswordState: TextFieldState
 ) {
-    val email = rememberTextFieldState(initialText = "")
-    val password = rememberTextFieldState(initialText = "")
-    val confirmPassword = rememberTextFieldState(initialText = "")
+//    val username = rememberTextFieldState(initialText = "")
+//    val email = rememberTextFieldState(initialText = "")
+//    val password = rememberTextFieldState(initialText = "")
+//    val confirmPassword = rememberTextFieldState(initialText = "")
 
     Column(
         modifier = Modifier
@@ -92,31 +104,43 @@ fun RegisterPage(
                 color = Color.White,
             )
             OutlinedTextField(
-                state = email,
+                state = usernameState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                label = { Text("Username", color = Color.White) },
+                textStyle = TextStyle(color = Color.White),
+                leadingIcon = { Icon(painter = painterResource(R.drawable.baseline_account_circle_24), contentDescription = "Username logo", tint = Color.White)}
+            )
+            OutlinedTextField(
+                state = emailState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
                 label = { Text("Email", color = Color.White) },
+                textStyle = TextStyle(color = Color.White),
                 leadingIcon = { Icon(painter = painterResource(R.drawable.outline_email_24), contentDescription = "Email logo", tint = Color.White)}
             )
-            OutlinedTextField(
-                state = password,
+            OutlinedSecureTextField(
+                state = passwordState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
                 label = { Text("Password", color = Color.White) },
+                textStyle = TextStyle(color = Color.White),
                 leadingIcon = { Icon(painter = painterResource(R.drawable.outline_password_24), contentDescription = "Password logo", tint = Color.White)}
             )
             OutlinedSecureTextField(
-                state = confirmPassword,
+                state = confirmPasswordState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp),
                 label = { Text("Confirm Password", color = Color.White) },
+                textStyle = TextStyle(color = Color.White),
                 leadingIcon = { Icon(painter = painterResource(R.drawable.outline_password_24), contentDescription = "Password logo", tint = Color.White)},
             )
             Button(
-                onClick = { },
+                onClick = { onRegisterClicked() },
                 modifier = Modifier.padding(8.dp),
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
@@ -156,6 +180,36 @@ fun RegisterPage(
                 fontSize = 18.sp,
                 modifier = Modifier.padding(16.dp)
             )
+            if (errorText != "") {
+                Text(
+                    text = errorText,
+                    color = Color.Red,
+                    fontSize = 20.sp,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+        }
+    }
+    when (registerState) {
+        is Resource.Idle -> {
+
+        }
+        is Resource.Loading -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.5f))
+                    .clickable(enabled = false) {}, // Blocks ghost clicks
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = Color.White)
+            }
+        }
+        is Resource.Success -> {
+            onRegisterSuccess()
+        }
+        is Resource.Failure -> {
+
         }
     }
 }
@@ -164,6 +218,14 @@ fun RegisterPage(
 @Composable
 fun PreviewRegisterPage() {
     RegisterPage(
-        onNavigateToLogin = {}
+        onNavigateToLogin = {},
+        onRegisterClicked = {},
+        onRegisterSuccess = {},
+        registerState = Resource.Idle,
+        errorText = "",
+        usernameState = TextFieldState(initialText = "hawyee123"),
+        emailState = TextFieldState(initialText = "hawyee@gmail.com"),
+        passwordState = TextFieldState(initialText = "hawyee123"),
+        confirmPasswordState = TextFieldState(initialText = "hawyee123")
     )
 }

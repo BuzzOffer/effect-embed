@@ -3,6 +3,8 @@ package com.example.effectembed.navigation
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.navigation.compose.NavHost
@@ -14,12 +16,14 @@ import com.example.effectembed.stego.views.EmbedSettingsScreen
 import com.example.effectembed.stego.views.ExtractPickerScreen
 import kotlinx.serialization.Serializable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.example.effectembed.auth.viewmodels.LoginViewModel
+import com.example.effectembed.auth.viewmodels.RegisterViewModel
 import com.example.effectembed.auth.views.LoginPage
 import com.example.effectembed.auth.views.RegisterPage
 import com.example.effectembed.composables.AppBar
@@ -28,6 +32,7 @@ import com.example.effectembed.stego.viewmodels.ExtractViewModel
 import com.example.effectembed.stego.views.EmbedResultScreen
 import com.example.effectembed.stego.views.ExtractResultScreen
 import com.example.effectembed.stego.views.ExtractSettingsScreen
+import kotlinx.coroutines.launch
 
 @Serializable
 object LoginPage
@@ -59,13 +64,22 @@ fun Navigation() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val showSnackbar: (String) -> Unit = { message ->
+        scope.launch {
+            snackbarHostState.showSnackbar(message)
+        }
+    }
     val isHome = (currentDestination?.hasRoute<Home>() == true)
+    val isAuth = (currentDestination?.hasRoute<LoginPage>() == true || currentDestination?.hasRoute<RegisterPage>() == true)
     Scaffold(
         topBar = {
-            if (!isHome) {
+            if (!isHome && !isAuth) {
                 AppBar { navController.popBackStack() }
             }
-        }
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
         NavHost(
             navController,
@@ -90,8 +104,23 @@ fun Navigation() {
                 )
             }
             composable<RegisterPage> {
+                val viewModel = hiltViewModel<RegisterViewModel>()
                 RegisterPage(
-                    onNavigateToLogin = { navController.navigate(route = LoginPage) }
+                    onNavigateToLogin = { navController.navigate(route = LoginPage) },
+                    onRegisterClicked = { viewModel.register() },
+                    onRegisterSuccess = {
+                        showSnackbar("Registration successful! Please log in.")
+                        navController.navigate(route = LoginPage) {
+                            popUpTo(route = RegisterPage) { inclusive = true }
+                        }
+                    },
+                    registerState = viewModel.registerState.collectAsStateWithLifecycle().value,
+                    errorText = viewModel.errorText.collectAsStateWithLifecycle().value,
+                    usernameState = viewModel.usernameState,
+                    emailState = viewModel.emailState,
+                    passwordState = viewModel.passwordState,
+                    confirmPasswordState = viewModel.confirmPasswordState
+
                 )
             }
             composable<Home> {

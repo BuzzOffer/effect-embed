@@ -6,11 +6,11 @@ import com.example.effectembed.core.utils.extractUserInfo
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
-import android.util.Log
 
 interface IAuthRepository {
     val currentUser: Flow<UserInfo?>
     suspend fun loginUser(email: String, password: String): Result<NetworkResponse>
+    suspend fun registerUser(username: String, email: String, password: String): Result<NetworkResponse>
 }
 
 class AuthRepository @Inject constructor(
@@ -36,6 +36,22 @@ class AuthRepository @Inject constructor(
                     } else {
                         Result.failure(Exception(response.message))
                     }
+                } else {
+                    Result.failure(Exception(response.message))
+                }
+            },
+            onFailure = {exception ->
+                Result.failure(exception)
+            }
+        )
+    }
+
+    override suspend fun registerUser(username: String, email: String, password: String): Result<NetworkResponse> {
+        val result = remoteDataSource.registerUser(username, email, password)
+        return result.fold(
+            onSuccess = { response ->
+                if (response.success) {
+                    Result.success(response)
                 } else {
                     Result.failure(Exception(response.message))
                 }
