@@ -6,6 +6,7 @@
                     <h1 class="self-center font-bold text-5xl m-8 text-text-base">EffectEmbed</h1>
                     <hr>
                     <h1 class="self-center font-semibold text-3xl m-6 text-text-base">Create An Account</h1>
+                    <span v-if="invalidCredentials" class="py-2 px-4 mx-4 rounded-lg bg-error-var border border-error text-error font-bold">{{ errorMessage }}</span>
                     <div class="flex flex-col m-4">
                         <label class="text-md mb-1">Username</label>
                         <input class="input-base" type="text" v-model="username">
@@ -50,8 +51,12 @@ const confirmPassword = ref('')
 const emailError = ref('')
 const passwordError = ref('')
 const confirmPasswordError = ref('')
+const invalidCredentials = ref(false)
+const errorMessage = ref('')
 
 const submitCredentials = async () => {
+    invalidCredentials.value = false
+    errorMessage.value = ''
     emailError.value = ''
     passwordError.value = ''
     confirmPasswordError.value = ''
@@ -72,6 +77,10 @@ const submitCredentials = async () => {
             role: 'user'
         }
         await register(credentials)
+        if (error.value) {
+            invalidCredentials.value = true
+            errorMessage.value = error.value
+        }
     }
 }
 
