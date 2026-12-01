@@ -30,6 +30,6 @@ export const register = async (req: Request, res: Response) => {
 
         return successResponse(res, result.data, result.message);
     } catch (error) {
-
+        return errorResponse(res, "Register controller error", 500, error);
     }
 }
