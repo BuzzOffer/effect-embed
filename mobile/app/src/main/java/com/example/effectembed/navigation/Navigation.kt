@@ -27,6 +27,8 @@ import com.example.effectembed.auth.viewmodels.RegisterViewModel
 import com.example.effectembed.auth.views.LoginPage
 import com.example.effectembed.auth.views.RegisterPage
 import com.example.effectembed.composables.AppBar
+import com.example.effectembed.feedback.viewmodels.FeedbackViewModel
+import com.example.effectembed.feedback.views.FeedbackPage
 import com.example.effectembed.home.HomeScreen
 import com.example.effectembed.stego.viewmodels.ExtractViewModel
 import com.example.effectembed.stego.views.EmbedResultScreen
@@ -59,6 +61,10 @@ object ExtractSettings
 
 @Serializable
 object ExtractResult
+
+@Serializable
+object FeedbackPage
+
 @Composable
 fun Navigation() {
     val navController = rememberNavController()
@@ -126,7 +132,8 @@ fun Navigation() {
             composable<Home> {
                 HomeScreen(
                     onEmbedClicked = { navController.navigate(route = EmbedPicker) },
-                    onExtractClicked = { navController.navigate(route = ExtractPicker) }
+                    onExtractClicked = { navController.navigate(route = ExtractPicker) },
+                    onFeedbackClicked = { navController.navigate(route = FeedbackPage) }
                 )
             }
             composable<EmbedPicker> { backStackEntry ->
@@ -240,6 +247,25 @@ fun Navigation() {
                         viewModel.resetState()
                         navController.navigate(route = Home)
                     }
+                )
+            }
+            composable<FeedbackPage> { backStackEntry ->
+                val viewModel = hiltViewModel<FeedbackViewModel>(viewModelStoreOwner = backStackEntry)
+                FeedbackPage(
+                    currentRating = viewModel.currentRating.collectAsStateWithLifecycle().value,
+                    onRatingChanged = {
+                        viewModel.setRating(it)
+                    },
+                    commentState = viewModel.commentState,
+                    onSubmit = {
+                        viewModel.submitFeedback()
+                    },
+                    submitState = viewModel.submitState.collectAsStateWithLifecycle().value,
+                    onSubmitSuccess = {
+                        showSnackbar("Feedback submitted!")
+                        navController.navigate(route = Home)
+                    },
+                    errorText = viewModel.errorText.collectAsStateWithLifecycle().value
                 )
             }
         }

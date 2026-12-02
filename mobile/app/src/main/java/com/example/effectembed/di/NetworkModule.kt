@@ -1,6 +1,7 @@
 package com.example.effectembed.di
 
 import com.example.effectembed.auth.model.AuthApiService
+import com.example.effectembed.feedback.model.FeedbackApiService
 import com.example.effectembed.stego.model.StegoApiService
 import com.example.effectembed.stego.model.StegoEffectApiService
 import com.google.gson.FieldNamingPolicy
@@ -70,5 +71,11 @@ object NetworkModule {
     @Singleton
     fun provideStegoEffectApiService(@FastAPIBackend retrofit: Retrofit): StegoEffectApiService {
         return retrofit.create(StegoEffectApiService::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideFeedbackApiService(@NodeBackend retrofit: Retrofit): FeedbackApiService {
+        return retrofit.create(FeedbackApiService::class.java)
     }
 }

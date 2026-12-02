@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +28,7 @@ import com.example.effectembed.ui.theme.EffectEmbedTheme
 fun HomeScreen(
     onEmbedClicked: () -> Unit,
     onExtractClicked: () -> Unit,
+    onFeedbackClicked: () -> Unit,
 ) {
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -94,6 +97,21 @@ fun HomeScreen(
                         modifier = Modifier.padding(12.dp)
                     )
                 }
+                FilledIconButton(
+                    onClick = { onFeedbackClicked() },
+                    modifier = Modifier
+                        .padding(vertical = 4.dp)
+                        .size(64.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.baseline_feedback_24),
+                        contentDescription = "Save Icon",
+                        modifier = Modifier
+                            .size(28.dp)
+                    )
+                }
             }
         }
     }
@@ -105,7 +123,8 @@ fun PreviewHomeScreen() {
     EffectEmbedTheme {
         HomeScreen(
             onExtractClicked = {},
-            onEmbedClicked = {}
+            onEmbedClicked = {},
+            onFeedbackClicked = {}
         )
     }
 }
