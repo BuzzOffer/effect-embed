@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/stores/authStore'
 import EffectsView from '@/views/EffectsView.vue'
+import FeedbackView from '@/views/FeedbackView.vue'
 import Home from '@/views/Home.vue'
 import Login from '@/views/Login.vue'
 import Register from '@/views/Register.vue'
@@ -75,6 +76,14 @@ const routes = [
     path: '/users',
     name: 'users',
     component: UsersView,
+    meta: {
+      requiresAuth: true
+    }
+  },
+  {
+    path: '/feedback',
+    name: 'feedback',
+    component: FeedbackView,
     meta: {
       requiresAuth: true
     }

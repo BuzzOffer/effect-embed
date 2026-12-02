@@ -50,6 +50,10 @@ const routes = ref([
         path: '/users',
         name: 'Users'
     },
+    {
+        path: '/feedback',
+        name: 'Feedback'
+    },
 ])
 
 const logout = () => {
