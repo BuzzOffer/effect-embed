@@ -33,3 +33,33 @@ export interface RegisterResponse {
     message: string,
     data: UserLog
 }
+
+export interface EmailTokenResponse {
+    email: string,
+    token: string
+}
+
+export interface ResetPasswordResponse {
+    success: boolean,
+    message: string,
+    data: {
+        email: string,
+    }
+}
+
+export interface VerifyOTPResponse {
+    success: boolean,
+    message: string,
+    data: EmailTokenResponse
+}
+
+export interface UpdatePasswordPayload {
+    reset_token: string,
+    new_password: string
+}
+
+export interface UpdatePasswordResponse {
+    success: boolean,
+    message: string,
+    data: Partial<UserInfo>
+}

@@ -1,6 +1,6 @@
 import { AuthService } from "@/services/authService";
 import { useAuthStore } from "@/stores/authStore";
-import type { LoginCredentials, RegisterCredentials } from "@/types/auth";
+import type { LoginCredentials, RegisterCredentials, ResetPasswordResponse, UpdatePasswordPayload, UpdatePasswordResponse, VerifyOTPResponse } from "@/types/auth";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 
@@ -58,11 +58,65 @@ export function useAuth() {
         }
     }
 
+    const resetPassword = async (email: string): Promise<ResetPasswordResponse | null> => {
+        try {
+            loading.value = true;
+            const response = await authService.resetPasswordService(email);
+
+            if (!response.success && response.message) {
+                error.value = response.message
+            }
+            return response
+        } catch (error) {
+            handleError(error)
+            return null
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    const verifyOtp = async (email: string, otp: string): Promise<VerifyOTPResponse | null> => {
+        try {
+            loading.value = true;
+            const response = await authService.verifyOtpService(email, otp);
+
+            if (!response.success && response.message) {
+                error.value = response.message
+            }
+            return response
+        } catch (error) {
+            handleError(error)
+            return null
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    const updatePassword = async (payload: UpdatePasswordPayload): Promise<UpdatePasswordResponse | null> => {
+        try {
+            loading.value = true;
+            const response = await authService.updatePasswordService(payload);
+
+            if (!response.success && response.message) {
+                error.value = response.message
+            }
+            return response
+        } catch (error) {
+            handleError(error)
+            return null
+        } finally {
+            loading.value = false;
+        }
+    }
+
     return {
         loading,
         error,
 
         login,
-        register
+        register,
+        resetPassword,
+        verifyOtp,
+        updatePassword
     }
 }
