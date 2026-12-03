@@ -1,6 +1,6 @@
 <template>
     <div class="view-base">
-        <h1 class="page-header pb-10">Feedback Feedbacks</h1>
+        <h1 class="page-header pb-10">User Feedback</h1>
         <!-- <div class="flex flex-row gap-3 mb-5">
             <select v-model="selectedFeedbackType" class="input-base w-sm">
                 <option value="">All Types</option>
