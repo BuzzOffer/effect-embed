@@ -26,7 +26,9 @@
                         <input class="input-base" :class="confirmPasswordError ? 'border-error!' : ''" type="password" v-model="confirmPassword">
                         <span v-if="confirmPasswordError" class="text-sm font-bold text-error mt-1 mx-1">{{ confirmPasswordError }}</span>
                     </div>
-                    <button class="m-2 button-base self-end" type="submit">Register</button>
+                    <div class="m-4">
+                        <button class="button-base self-center w-full!" type="submit">Register</button>
+                    </div>
                 </form>
                 <p class="p-4 self-center w-fit text-lg">Have an account? <a href="/login" class="font-bold text-primary-var hover:text-primary-var/70 active:text-primary-var/50">Login.</a></p>
             </div>
