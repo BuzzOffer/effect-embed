@@ -13,20 +13,20 @@
         <div v-else class="flex flex-row gap-4 mb-6 justify-between bg-secondary w-full rounded-xl p-4 shadow-lg sm:p-8">
             <div>
                 <h3 class="text-lg font-bold text-text-base">Total Robustness Score</h3>
-                <p class="mt-1 text-text-base/70">Successful tests out of {{ testResults?.result?.robustness.length }}</p>
+                <p class="mt-1 text-text-base/70">Successful tests out of {{ results?.robustness.length }}</p>
             </div>
-            <h1 class="font-bold text-4xl self-center">{{ testResults?.result?.robustness_score }}</h1>
+            <h1 class="font-bold text-4xl self-center">{{ results?.robustness_score }}</h1>
         </div>
 
         <div class="mb-6 bg-secondary w-full rounded-xl p-4 shadow-lg sm:p-8">
             <h3 class="text-lg font-bold text-text-base">Expected Payload</h3>
-            <p class="mt-1 text-text-base/70">{{ testResults?.result?.expected_payload }}</p>
+            <p class="mt-1 text-text-base/70">{{ results?.expected_payload }}</p>
         </div>
             
         <h2 class="text-lg font-bold text-text-base mb-6">Attack Types</h2>
 
         <div role="tablist" class="w-full">
-            <button v-for="result in testResults?.result?.robustness" 
+            <button v-for="result in results?.robustness" 
                 :key="result.attack"
                 type="button" 
                 role="tab" 
@@ -69,6 +69,7 @@
 
 <script setup lang="ts">
 import { useTest } from '@/composables/useTest';
+import { useAuthStore } from '@/stores/authStore';
 import type { TestResults } from '@/types/test';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -80,20 +81,37 @@ const selectedAttack = ref('')
 const resultLoading = ref(false);
 const showResultsFailed = ref(false);
 
-const props = defineProps<{
-    id: string
-}>()
+const results = computed(() => {
+    return fromPastResults.value ? test_result.value?.results : testResults.value?.result
+})
+
+const { test_result, createTestResult, getTestResultById } = useTest()
+const authStore = useAuthStore()
+
+interface Props {
+    id: string,
+    effect_id: string,
+    fromPastResults: boolean
+}
+const props = defineProps<Props>()
 
 const selectedResult = computed(() => {
-    return testResults.value?.result?.robustness.find(
+    return results.value?.robustness.find(
         result => result.attack === selectedAttack.value
     )
 })
 
 const taskId = computed(() => props.id)
+const effectId = computed(() => props.effect_id)
+const fromPastResults = computed(() => props.fromPastResults)
 const { loading, error, pollTestResults } = useTest()
 
-onMounted(() => {
+onMounted(async () => {
+    if (fromPastResults.value) {
+        await getTestResultById(taskId.value)
+        selectedAttack.value = results.value?.robustness[0]?.attack || ''
+        return
+    }
     if (!taskId.value) {
         showResultsFailed.value = true
         return
@@ -107,6 +125,15 @@ onMounted(() => {
                 clearInterval(interval);
                 selectedAttack.value = testResults.value?.result?.robustness[0]?.attack || ''
                 resultLoading.value = false;
+                const testResult = testResults.value.result
+                if (testResult) {
+                    const testResultPayload = {
+                        user_id: authStore.user?.id || '',
+                        effect_id: effectId.value || '',
+                        results: testResult
+                    }
+                    await createTestResult(testResultPayload)
+                }
                 break;
             case "FAILURE":
                 clearInterval(interval);

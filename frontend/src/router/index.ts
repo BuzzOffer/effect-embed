@@ -9,7 +9,7 @@ import StegoLogs from '@/views/StegoLogs.vue'
 import TestResults from '@/views/TestResults.vue'
 import TestView from '@/views/TestView.vue'
 import UsersView from '@/views/UsersView.vue'
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 
 const routes = [
   {
@@ -76,7 +76,11 @@ const routes = [
     path: '/tests/result/:id',
     name: 'test-result',
     component: TestResults,
-    props: true,
+    props: (route: RouteLocationNormalized) => ({
+      id: String(route.params.id),
+      effect_id: typeof route.query.effect_id === 'string' ? route.query.effect_id : '',
+      fromPastResults: route.query.fromPastResults === 'true'
+    }),
     meta: {
       requiresAuth: true
     }

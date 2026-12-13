@@ -1,3 +1,5 @@
+import type { AvgResults } from './test';
+
 export interface Effect {
     id: string;
     name: string;
@@ -5,7 +7,7 @@ export interface Effect {
     avg_extract_time: number;
     total_embed_usage: number;
     total_extract_usage: number;
-    avg_results: Record<any, any> | null;
+    avg_results: AvgResults | null;
     created_at: string;
 }
 

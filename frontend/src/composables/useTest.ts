@@ -1,8 +1,10 @@
 import { TestService } from "@/services/testService"
-import type { TestInfo, TestResults } from "@/types/test";
+import type { TestInfo, TestResponseItem, TestResponseItemDetail, TestResultCreation, TestResults } from "@/types/test";
 import { ref } from "vue";
 
 export function useTest() {
+    const test_results = ref<TestResponseItem[]>([])
+    const test_result = ref<TestResponseItemDetail>()
     const loading = ref<boolean>(false)
     const error = ref<string>('')
 
@@ -44,11 +46,82 @@ export function useTest() {
         }
     }
 
+    const getTestResults = async (): Promise<void> => {
+        try {
+            loading.value = true
+            const response = await testService.getTestResultsList()
+
+            test_results.value = response.data.test_results
+
+            if (response.data.test_results.length === 0 && response.message) {
+                error.value = response.message
+            }
+        } catch (error) {
+            handleError(error)
+        } finally {
+            loading.value = false
+        }
+    }
+
+    const getTestResultById = async (id: string): Promise<void> => {
+        try {
+            loading.value = true
+            const response = await testService.getTestResultByIdService(id)
+
+            test_result.value = response.data.test_result
+
+            if (!response.data && response.message) {
+                error.value = response.message
+            }
+        } catch (error) {
+            handleError(error)
+        } finally {
+            loading.value = false
+        }
+    }
+
+    const createTestResult = async (testResult: TestResultCreation): Promise<void> => {
+        try {
+            loading.value = true;
+            const response = await testService.createTestResultService(testResult)
+
+
+            if (!response.data && response.message) {
+                error.value = response.message
+            }
+        } catch (error) {
+            handleError(error)
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    const deleteTestResult = async (id: string): Promise<void> => {
+        try {
+            loading.value = true;
+            const response = await testService.deleteTestResultService(id)
+
+            if (!response.data && response.message) {
+                error.value = response.message
+            }
+        } catch (error) {
+            handleError(error)
+        } finally {
+            loading.value = false;
+        }
+    }
+
     return {
+        test_results,
+        test_result,
         loading,
         error,
 
         runTest,
-        pollTestResults
+        pollTestResults,
+        getTestResults,
+        getTestResultById,
+        createTestResult,
+        deleteTestResult,
     }
 }

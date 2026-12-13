@@ -1,8 +1,41 @@
 <template>
     <div class="view-base">
         <h1 class="page-header pb-10">Testing</h1>
-        <section v-if="!showResults" class="grid grid-cols-3 gap-6">
-            <div class="w-full rounded-xl bg-surface p-6 shadow-lg sm:p-8 col-span-2">
+        <div role="tablist" aria-label="Test sections" class="mb-6 flex w-fit gap-2 border-b-2 border-primary-light">
+            <button
+                id="testing-tab"
+                type="button"
+                role="tab"
+                aria-controls="testing-panel"
+                :aria-selected="activeTab === 'testing'"
+                class="cursor-pointer border-b-2 px-4 py-2 font-semibold"
+                :class="activeTab === 'testing' ? 'border-primary-var text-primary-var' : 'border-transparent text-text-base/60 hover:text-text-base'"
+                @click="activeTab = 'testing'"
+            >
+                Testing
+            </button>
+            <button
+                id="test-results-tab"
+                type="button"
+                role="tab"
+                aria-controls="test-results-panel"
+                :aria-selected="activeTab === 'results'"
+                class="cursor-pointer border-b-2 px-4 py-2 font-semibold"
+                :class="activeTab === 'results' ? 'border-primary-var text-primary-var' : 'border-transparent text-text-base/60 hover:text-text-base'"
+                @click="activeTab = 'results'"
+            >
+                Past Results
+            </button>
+        </div>
+
+        <section
+            v-if="activeTab === 'testing'"
+            id="testing-panel"
+            role="tabpanel"
+            aria-labelledby="testing-tab"
+            class="grid grid-cols-1 gap-6 lg:grid-cols-3"
+        >
+            <div class="w-full rounded-xl bg-surface p-6 shadow-lg sm:p-8 lg:col-span-2">
                 <div class="mb-6">
                     <h2 class="text-xl font-bold text-text-base">Robustness Test</h2>
                     <p class="mt-1 text-text-base/70">Select an embedded image and enter the expected payload.</p>
@@ -118,23 +151,80 @@
                 </div>
             </div>
         </section>
+
+        <section
+            v-else
+            id="test-results-panel"
+            role="tabpanel"
+            aria-labelledby="test-results-tab"
+            class="w-full overflow-x-auto rounded-xl bg-surface p-6 shadow-lg sm:p-8"
+        >
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-text-base">Past Test Results</h2>
+                <p class="mt-1 text-text-base/70">Select a test to view its detailed results.</p>
+            </div>
+
+            <table v-if="!loading && test_results.length !== 0" class="w-full border border-background bg-surface">
+                <thead class="bg-primary">
+                    <tr class="border">
+                        <th class="table-cell">ID</th>
+                        <th class="table-cell">Effect</th>
+                        <th class="table-cell">No. of Attacks</th>
+                        <th class="table-cell">Robustness Score (Successful Tests)</th>
+                        <!-- <th class="table-cell">Successful Tests</th> -->
+                        <th class="table-cell">Date</th>
+                        <th class="table-cell">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        v-for="result in test_results"
+                        :key="result.id"
+                        tabindex="0"
+                        class="cursor-pointer border hover:bg-primary-light/40 focus-visible:outline-2 focus-visible:outline-primary-var"
+                        :aria-label="`View detailed results for ${snakeToTitle(result.effect_name)}`"
+                        @click="viewResultDetails(result.id)"
+                    >
+                        <td class="table-cell">{{ result.id }}</td>
+                        <td class="table-cell">{{ snakeToTitle(result.effect_name) }}</td>
+                        <td class="table-cell">{{ result.results.robustness.length }}</td>
+                        <td class="table-cell">{{ result.results.robustness_score }}</td>
+                        <!-- <td class="table-cell">
+                            {{ result.results.robustness.filter(item => item.success).length }} / {{ result.results.robustness.length }}
+                        </td> -->
+                        <td class="table-cell">{{ formatTimestamp(result.created_at) }}</td>
+                        <td class="table-cell">
+                            <button class="cursor-pointer" @click="openDelete(result.id)">
+                                <i class="fi fi-rs-trash text-error hover:text-error/80 active:text-error/90"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <p v-else class="rounded-lg border border-primary-light bg-background p-6 text-center text-text-base/70">
+                No past test results found.
+            </p>
+        </section>
     </div>
+    <DialogBox v-model="showDeleteDialog" variant="confirm" title="Delete Test Result" message="Are you sure you want to delete this test result? The changes cannot be undone." confirm-label="Delete" @confirm="handleDelete" />
+
     <div v-if="effectLoading || loading || resultLoading" class="fixed inset-0 bg-black opacity-50 flex items-center justify-center z-50">
         <i class="fi fi-br-spinner animate-spin text-primary text-9xl"></i>
     </div>
 </template>
 
 <script setup lang="ts">
+import DialogBox from '@/components/DialogBox.vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import type { SelectedImage, TestInfo, TestResults, RobustnessResult } from '@/types/test';
+import type { SelectedImage, TestInfo, TestResponseItem, TestResults, RobustnessResult, TestResponseItemDetail } from '@/types/test';
 import { useTest } from '@/composables/useTest';
 import { useEffects } from '@/composables/useEffects';
-import { capitalizeString, snakeToTitle } from '@/utils/helpers';
+import { capitalizeString, formatTimestamp, snakeToTitle } from '@/utils/helpers';
 import { useRouter } from 'vue-router';
 import ToggleSwitch from '@/components/ToggleSwitch.vue';
 
 const router = useRouter()
-const { loading, error, runTest, pollTestResults } = useTest()
+const { test_results, test_result, loading, error, runTest, pollTestResults, getTestResults, getTestResultById, deleteTestResult } = useTest()
 const { effects, loading: effectLoading, error: effectError, fetchEffects } = useEffects()
 
 const selectedImage = ref<SelectedImage | null>(null);
@@ -142,8 +232,10 @@ const expectedPayload = ref('');
 const selectedEffect = ref('');
 const testInfo = ref<TestInfo>();
 const taskId = ref('');
-const showResults = ref(false);
+const activeTab = ref<'testing' | 'results'>('testing');
 const resultLoading = ref(false);
+const showDeleteDialog = ref(false)
+const deletingResultId = ref<string>('')
 
 const hasOriginalPng = ref(true);
 const hasJpegCompression = ref(false);
@@ -153,12 +245,17 @@ const jpegCompressionInstances = ref([90, 75, 50, 25]);
 const gaussianMean = ref(0);
 const gaussianStddev = ref(25);
 
+const selectedEffectId = computed(() => {
+    return effects.value.find(effect => effect.name === selectedEffect.value)?.id
+})
+
 const noAttacksSelected = computed(() => {
     return !hasJpegCompression.value && !hasGaussianNoise.value
 })
 
 onMounted(async () => {
     await fetchEffects()
+    await getTestResults()
 })
 
 watch(noAttacksSelected, (newValue) => {
@@ -261,15 +358,34 @@ const handleRunTest = async () => {
     // }
 }
 
+const openDelete = (id: string) => {
+    deletingResultId.value = id
+    showDeleteDialog.value = true
+}
+
+const cancelDelete = () => {
+    deletingResultId.value = ''
+    showDeleteDialog.value = false
+}
+
+const handleDelete = async () => {
+    await deleteTestResult(deletingResultId.value)
+    await getTestResults()
+    cancelDelete()
+}
+
+const viewResultDetails = async (id: string) => {
+    router.push({ name: 'test-result', params: { id: id }, query: { effect_id: '', fromPastResults: 'true' } })
+}
+
 const goToResult = () => {
-    router.push({ name: 'test-result', params: { id: taskId.value }})
+    router.push({ name: 'test-result', params: { id: taskId.value }, query: { effect_id: selectedEffectId.value, fromPastResults: 'false' } })
 }
 
 onBeforeUnmount(() => {
     if (selectedImage.value) {
         URL.revokeObjectURL(selectedImage.value.previewUrl);
         selectedImage.value = null
-        showResults.value = false
     }
 });
 
