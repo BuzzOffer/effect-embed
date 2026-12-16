@@ -1,3 +1,6 @@
+import type { DailyUsagePoint } from "@/components/charts/DailyUsage.vue"
+import type { StegoLog } from "@/types/stego"
+
 export const formatTimestamp = (timestamp: string | Date | null | undefined): string => {
     if (!timestamp) {
         return ''
@@ -65,3 +68,34 @@ export const isTokenExpired = (token: string): boolean => {
         return true;
     }
 }
+
+export function buildDailyUsagePoints(logs: StegoLog[], days = 30): DailyUsagePoint[] {
+    const buckets = new Map<string, DailyUsagePoint>();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+  
+    // 1. Seed every day in the window (oldest to newest) with zeros
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const stringD = d.toDateString()
+      const key = formatTimestampToDate(stringD);
+      buckets.set(key, { date: key, embeds: 0, extracts: 0 });
+    }
+  
+    // 2. Tally each log into its matching day bucket
+    for (const log of logs) {
+      const bucket = buckets.get(formatTimestampToDate(log.created_at));
+      if (!bucket) continue; // ignore logs outside the N-day window
+  
+      const type = log.type.trim().toLowerCase();
+      if (type === "embed") {
+        bucket.embeds += 1;
+      } else if (type === "extract") {
+        bucket.extracts += 1;
+      }
+    }
+  
+    // Map preserves insertion order, so dates are already sorted oldest -> newest
+    return Array.from(buckets.values());
+  }

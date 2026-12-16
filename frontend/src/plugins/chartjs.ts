@@ -1,0 +1,32 @@
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  LogarithmicScale,
+  PointElement,
+  LineElement,
+  BarElement,
+  LineController,
+  BarController,
+  ScatterController,
+  Title,
+  Tooltip,
+  Legend,
+  Filler,
+} from "chart.js";
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  LogarithmicScale,
+  PointElement,
+  LineElement,
+  BarElement,
+  LineController,
+  BarController,
+  ScatterController,
+  Title,
+  Tooltip,
+  Legend,
+  Filler
+);
