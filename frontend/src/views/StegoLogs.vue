@@ -8,7 +8,7 @@
             </select>
             <select v-model="selectedEffect" class="input-base w-sm">
                 <option value="">All Effects</option>
-                <option v-for="effect in effects" :value="effect.name">{{ capitalizeString(effect.name) }}</option>
+                <option v-for="effect in effects" :value="effect.name">{{ snakeToTitle(effect.name) }}</option>
             </select>
         </div>
         <table v-if="!loading && filteredLogs.length !== 0"  class="border border-background bg-surface">
@@ -64,7 +64,7 @@
 import DialogBox from '@/components/DialogBox.vue';
 import { useEffects } from '@/composables/useEffects';
 import { useStegoLog } from '@/composables/useStegoLog';
-import { capitalizeString, formatTimestamp } from '@/utils/helpers';
+import { capitalizeString, formatTimestamp, snakeToTitle } from '@/utils/helpers';
 import { onMounted, ref, computed } from 'vue';
 
 const { stego_logs, stego_log, loading, error, fetchStegoLogs, deleteStegoLog } = useStegoLog()
