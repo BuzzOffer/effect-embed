@@ -1,6 +1,5 @@
 package com.example.effectembed.auth.viewmodels
 
-import android.graphics.Bitmap
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -60,7 +59,6 @@ class LoginViewModel @Inject constructor(private val repository: IAuthRepository
             } catch (e: Exception) {
                 _loginState.value = Resource.Failure("Failed to login user")
                 _errorText.value = "Login Failed"
-                throw Exception(e)
             }
         }
     }

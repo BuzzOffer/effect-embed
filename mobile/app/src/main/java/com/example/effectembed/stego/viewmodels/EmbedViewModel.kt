@@ -7,7 +7,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.effectembed.core.utils.Resource
 import com.example.effectembed.stego.domain.StegoEngine
 import com.example.effectembed.stego.effects.CollageStego
+import com.example.effectembed.stego.effects.ColorIntensityStego
+import com.example.effectembed.stego.effects.ColorVariantStego
 import com.example.effectembed.stego.effects.GlitchStego
+import com.example.effectembed.stego.effects.MaintainShrinkStego
 import com.example.effectembed.stego.effects.StegoEffect
 import com.example.effectembed.stego.model.IStegoRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,7 +21,7 @@ import javax.inject.Inject
 import kotlin.time.measureTimedValue
 
 @HiltViewModel
-class EmbedViewModel @Inject constructor(private val repository: IStegoRepository): ViewModel() {
+class EmbedViewModel @Inject constructor(private val repository: IStegoRepository, private val stegoEngine: StegoEngine): ViewModel() {
     private var _selectedImage = MutableStateFlow<Bitmap?>(null)
     val selectedImage = _selectedImage.asStateFlow()
     private var _secretMessage = MutableStateFlow("")
@@ -41,6 +44,9 @@ class EmbedViewModel @Inject constructor(private val repository: IStegoRepositor
     val availableEffects: List<StegoEffect> = listOf(
         GlitchStego(),
         CollageStego(),
+        ColorIntensityStego(),
+        ColorVariantStego(),
+        MaintainShrinkStego()
     )
 
     fun setImage(image: Bitmap) {
@@ -65,9 +71,8 @@ class EmbedViewModel @Inject constructor(private val repository: IStegoRepositor
         viewModelScope.launch {
             try {
                 if (selectedFilter.value != null) {
-                    val stegoEngine = StegoEngine(selectedFilter.value!!)
                     val (resultImage, timeTaken) = measureTimedValue {
-                        stegoEngine.embedData(selectedImage.value, secretMessage.value, passkey.value)
+                        stegoEngine.embedData(selectedImage.value, secretMessage.value, selectedFilter.value!!.id, passkey.value)
                     }
                     _embeddedImage.value = resultImage
                     _resultText.value = "Successfully embed image!"
@@ -83,6 +88,7 @@ class EmbedViewModel @Inject constructor(private val repository: IStegoRepositor
                 }
             } catch (e: Exception) {
                 _resultText.value = e.message ?: "Something went wrong"
+                Log.e("STEGO LOG", e.toString())
                 _embedState.value = Resource.Failure("Something went wrong", e)
             }
         }
