@@ -11,3 +11,4 @@ pydantic-settings
 cryptography
 python-dotenv
 redis
+pytest
